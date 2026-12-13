@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { DESTRUCTIVE, READ_ONLY, WRITE } from "./annotations.js";
 
 export function registerProjectTools(server: McpServer, client: OmniFocusClient): void {
   server.tool(
@@ -15,6 +16,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
       limit: z.number().min(1).max(1000).optional().describe("Maximum results (default 100)"),
       offset: z.number().min(0).optional().describe("Skip this many results"),
     },
+    READ_ONLY,
     async (args) => {
       try {
         const projects = await client.listProjects(args);
@@ -32,6 +34,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
     {
       idOrName: z.string().describe("The project ID or exact name"),
     },
+    READ_ONLY,
     async ({ idOrName }) => {
       try {
         const project = await client.getProject(idOrName);
@@ -67,6 +70,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
         .optional()
         .describe("Review interval"),
     },
+    WRITE,
     async (args) => {
       try {
         const project = await client.createProject(args);
@@ -101,6 +105,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
         .optional()
         .describe("New review interval"),
     },
+    WRITE,
     async (args) => {
       try {
         const project = await client.updateProject(args);
@@ -118,6 +123,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
     {
       id: z.string().describe("The project ID to complete"),
     },
+    WRITE,
     async ({ id }) => {
       try {
         const project = await client.completeProject(id);
@@ -135,6 +141,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
     {
       id: z.string().describe("The project ID to drop"),
     },
+    WRITE,
     async ({ id }) => {
       try {
         const project = await client.dropProject(id);
@@ -153,6 +160,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
       projectId: z.string().describe("The project ID to move"),
       folderId: z.string().describe("The destination folder ID"),
     },
+    WRITE,
     async ({ projectId, folderId }) => {
       try {
         const project = await client.moveProject(projectId, folderId);
@@ -170,6 +178,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
     {
       id: z.string().describe("The project ID to delete"),
     },
+    DESTRUCTIVE,
     async ({ id }) => {
       try {
         const result = await client.deleteProject(id);
@@ -185,6 +194,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
     "get_review_queue",
     "Get projects that are due for review",
     {},
+    READ_ONLY,
     async () => {
       try {
         const projects = await client.getReviewQueue();
@@ -202,6 +212,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
     {
       id: z.string().describe("The project ID to mark as reviewed"),
     },
+    WRITE,
     async ({ id }) => {
       try {
         const project = await client.markReviewed(id);
@@ -220,6 +231,7 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
       projectId: z.string().describe("The project ID"),
       includeCompleted: z.boolean().optional().describe("Include completed/dropped tasks (default false)"),
     },
+    READ_ONLY,
     async (args) => {
       try {
         const tasks = await client.getProjectTasks(args);
