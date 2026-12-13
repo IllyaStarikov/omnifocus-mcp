@@ -2,12 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { DESTRUCTIVE, READ_ONLY, WRITE } from "./annotations.js";
 
 export function registerTagTools(server: McpServer, client: OmniFocusClient): void {
   server.tool(
     "list_tags",
     "List all tags in OmniFocus",
     {},
+    READ_ONLY,
     async () => {
       try {
         const tags = await client.listTags();
@@ -25,6 +27,7 @@ export function registerTagTools(server: McpServer, client: OmniFocusClient): vo
     {
       id: z.string().describe("The tag ID"),
     },
+    READ_ONLY,
     async ({ id }) => {
       try {
         const tag = await client.getTag(id);
@@ -46,6 +49,7 @@ export function registerTagTools(server: McpServer, client: OmniFocusClient): vo
       allowsNextAction: z.boolean().optional().describe("Whether tasks with this tag can be next actions (default true)"),
       status: z.enum(["active", "onHold", "dropped"]).optional().describe("Tag status"),
     },
+    WRITE,
     async (args) => {
       try {
         const tag = await client.createTag(args);
@@ -66,6 +70,7 @@ export function registerTagTools(server: McpServer, client: OmniFocusClient): vo
       allowsNextAction: z.boolean().optional().describe("Whether tasks with this tag can be next actions"),
       status: z.enum(["active", "onHold", "dropped"]).optional().describe("New tag status"),
     },
+    WRITE,
     async (args) => {
       try {
         const tag = await client.updateTag(args);
@@ -83,6 +88,7 @@ export function registerTagTools(server: McpServer, client: OmniFocusClient): vo
     {
       id: z.string().describe("The tag ID to delete"),
     },
+    DESTRUCTIVE,
     async ({ id }) => {
       try {
         const result = await client.deleteTag(id);

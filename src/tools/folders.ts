@@ -2,12 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { DESTRUCTIVE, READ_ONLY, WRITE } from "./annotations.js";
 
 export function registerFolderTools(server: McpServer, client: OmniFocusClient): void {
   server.tool(
     "list_folders",
     "List all folders in OmniFocus",
     {},
+    READ_ONLY,
     async () => {
       try {
         const folders = await client.listFolders();
@@ -25,6 +27,7 @@ export function registerFolderTools(server: McpServer, client: OmniFocusClient):
     {
       id: z.string().describe("The folder ID"),
     },
+    READ_ONLY,
     async ({ id }) => {
       try {
         const folder = await client.getFolder(id);
@@ -44,6 +47,7 @@ export function registerFolderTools(server: McpServer, client: OmniFocusClient):
       parentFolderId: z.string().optional().describe("Parent folder ID for nesting"),
       parentFolderName: z.string().optional().describe("Parent folder name for nesting"),
     },
+    WRITE,
     async (args) => {
       try {
         const folder = await client.createFolder(args);
@@ -63,6 +67,7 @@ export function registerFolderTools(server: McpServer, client: OmniFocusClient):
       name: z.string().optional().describe("New folder name"),
       status: z.enum(["active", "dropped"]).optional().describe("New folder status"),
     },
+    WRITE,
     async (args) => {
       try {
         const folder = await client.updateFolder(args);
@@ -80,6 +85,7 @@ export function registerFolderTools(server: McpServer, client: OmniFocusClient):
     {
       id: z.string().describe("The folder ID to delete"),
     },
+    DESTRUCTIVE,
     async ({ id }) => {
       try {
         const result = await client.deleteFolder(id);

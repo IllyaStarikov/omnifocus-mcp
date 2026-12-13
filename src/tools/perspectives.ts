@@ -2,12 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { READ_ONLY } from "./annotations.js";
 
 export function registerPerspectiveTools(server: McpServer, client: OmniFocusClient): void {
   server.tool(
     "list_perspectives",
     "List custom perspectives in OmniFocus. Built-in perspectives (Inbox, Projects, Tags, Forecast, Flagged, Review, Nearby) are not enumerable via the API — use dedicated tools instead (get_inbox_tasks, get_flagged_tasks, get_review_queue, list_projects, list_tags, or list_tasks with date filters for Forecast).",
     {},
+    READ_ONLY,
     async () => {
       try {
         const perspectives = await client.listPerspectives();
@@ -25,6 +27,7 @@ export function registerPerspectiveTools(server: McpServer, client: OmniFocusCli
     {
       name: z.string().describe("The perspective name"),
     },
+    READ_ONLY,
     async ({ name }) => {
       try {
         const tasks = await client.getPerspectiveTasks(name);
